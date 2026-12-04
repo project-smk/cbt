@@ -3703,7 +3703,7 @@
         'setPesanSiswaNonaktif', 'setModeWaktuPerSoal', 'setGerbangPeringatanDetik', 'setKunciAcakUbah', 'setSettingValue', 'setSuaraPelanggaranAktif',
         'simpanSuaraPelanggaran', 'hapusSuaraPelanggaran', 'simpanSoal', 'simpanSoalEssay', 'hapusSoal',
         'hapusSoalBulk', 'hapusSoalEssay', 'importSoalBulk', 'hapusRekapNilai', 'hapusSemuaRekapNilai',
-        'editSkorRekapNilai', 'beriRemedial', 'batalkanRemedial', 'setLinkFolderBackup', 'aturBackupDatabaseAdmin', 'aturKunciSoalMapel',
+        'editSkorRekapNilai', 'beriRemedial', 'batalkanRemedial', 'ulangiRemedial', 'setLinkFolderBackup', 'aturBackupDatabaseAdmin', 'aturKunciSoalMapel',
         'simpanKisiSoal', 'hapusKisiSoal', 'hapusKisiSoalMapel', 'importKisiSoalBulk'
     ];
     let adminLainAktif = false;          // true = ada admin lain yang masuk lebih dulu
@@ -13211,7 +13211,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pgTu
             id: document.getElementById('soal-id').value,
             mapel: mapelVal,
             guru: currentUser ? currentUser.nama : "",
-            pertanyaan: document.getElementById('soal-pertanyaan').value.trim(),
+            pertanyaan: essayKeHtml(document.getElementById('soal-pertanyaan').value.trim()),   // numbering: baris baru -> <br>
             gambar: document.getElementById('soal-gambar-base64').value,
             opsiA: document.getElementById('soal-a').value.trim(),
             opsiB: document.getElementById('soal-b').value.trim(),
@@ -13278,7 +13278,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pgTu
         }
         updateTotalSoalCounter();
 
-        document.getElementById('soal-pertanyaan').value = s.pertanyaan;
+        document.getElementById('soal-pertanyaan').value = essayKeTeks(s.pertanyaan);
         
         if (s.gambar) {
             document.getElementById('soal-gambar-base64').value = s.gambar;
@@ -13326,7 +13326,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pgTu
         kartu.className = 'p-3.5 bg-amber-50/70 border-2 border-amber-300 rounded-xl space-y-2 text-xs block';
         kartu.innerHTML =
             '<div class="font-bold text-amber-800"><i class="fa-solid fa-pen-to-square mr-1"></i> Edit Soal (ID: ' + _escBank(s.id) + ')</div>' +
-            '<textarea id="bank-ed-pertanyaan" rows="3" class="' + inp + '">' + _escBank(s.pertanyaan) + '</textarea>' + gbr +
+            '<textarea id="bank-ed-pertanyaan" rows="3" class="' + inp + '">' + _escBank(essayKeTeks(s.pertanyaan)) + '</textarea>' + gbr +
             '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' + opsi + '</div>' +
             '<div class="flex items-center gap-2"><span class="font-bold text-slate-600">Kunci Jawaban:</span><select id="bank-ed-kunci" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold">' + kunciOpt + '</select></div>' +
             '<div class="flex justify-end gap-2 pt-1">' +
@@ -13349,7 +13349,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pgTu
         let hapusGbr = document.getElementById('bank-ed-hapusgambar');
         let data = {
             id: s.id, mapel: s.mapel, guru: currentUser ? currentUser.nama : "",
-            pertanyaan: v('bank-ed-pertanyaan'),
+            pertanyaan: essayKeHtml(v('bank-ed-pertanyaan')),
             gambar: (hapusGbr && hapusGbr.checked) ? "" : (s.gambar || ""),
             opsiA: v('bank-ed-A'), opsiB: v('bank-ed-B'), opsiC: v('bank-ed-C'), opsiD: v('bank-ed-D'), opsiE: v('bank-ed-E'),
             kunci: document.getElementById('bank-ed-kunci').value
@@ -13440,7 +13440,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pgTu
 
     function _mtkPratinjau() {
         let el = document.getElementById('bank-ed-prev'); if (!el) return;
-        let h = '<div class="font-semibold mb-1">' + _mtkNilai('bank-ed-pertanyaan') + '</div>';
+        let h = '<div class="font-semibold mb-1">' + essayKeHtml(_mtkNilai('bank-ed-pertanyaan')) + '</div>';
         ['A', 'B', 'C', 'D', 'E'].forEach(function (L) {
             let t = _mtkNilai('bank-ed-' + L);
             if (t) h += '<div>' + L + '. ' + t + '</div>';
@@ -13478,7 +13478,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pgTu
             '<button type="button" data-mtk="toggle" class="text-[11px] font-semibold text-primary-700 hover:underline"><i class="fa-solid fa-square-root-variable mr-1"></i>Tampilkan Alat Matematika</button>';
         let q = kartu.querySelector('#bank-ed-pertanyaan');
         q.insertAdjacentHTML('beforebegin', '<div id="bank-mtk-wrap" class="space-y-1.5">' + tautan + kotak + '</div>');
-        _fmtPasang({ host: kartu, anchor: document.getElementById('bank-mtk-wrap'), uid: 'fep', re: /^bank-ed-(pertanyaan|[A-E])$/, defId: 'bank-ed-pertanyaan', labelFn: _fmtJudulPilgan, math: false });   // REVISI 178: format teks
+        _fmtPasang({ host: kartu, anchor: document.getElementById('bank-mtk-wrap'), uid: 'fep', re: /^bank-ed-(pertanyaan|[A-E])$/, defId: 'bank-ed-pertanyaan', labelFn: _fmtJudulPilgan, math: false, numbering: true, numRe: /^bank-ed-pertanyaan$/ });   // REVISI 178: format teks
         let kunci = document.getElementById('bank-ed-kunci');
         if (kunci && kunci.parentElement) kunci.parentElement.insertAdjacentHTML('beforebegin',
             '<div><div class="text-[10px] font-bold uppercase text-slate-500 mb-0.5">Pratinjau tampilan siswa</div>' +
@@ -13558,7 +13558,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pgTu
     function _mtkInPratinjau() {
         let el = _mtkInEl('soal-ed-prev'); if (!el) return;
         let q = _mtkInNilai('soal-pertanyaan'), h = '', ada = !!q;
-        if (q) h += '<div class="font-semibold mb-1">' + q + '</div>';
+        if (q) h += '<div class="font-semibold mb-1">' + essayKeHtml(q) + '</div>';
         ['a', 'b', 'c', 'd', 'e'].forEach(function (L) {
             let t = _mtkInNilai('soal-' + L);
             if (t) { ada = true; h += '<div>' + L.toUpperCase() + '. ' + t + '</div>'; }
@@ -13746,6 +13746,79 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pgTu
         let c = host._fmt, el = _fmtTargetEl(host), lb = document.getElementById(c.uid + '-tgt');
         if (el && lb) lb.innerText = c.labelFn ? c.labelFn(el) : 'Pertanyaan';
     }
+    /* ---- REVISI 178: NUMBERING (penomoran otomatis) untuk soal essay ----
+       Di kolom, nomor ditulis sebagai teks biasa per baris ("1. ...", "2. ..."). Saat disimpan, baris baru diubah menjadi <br>
+       (essayKeHtml) sehingga tampil sama di layar siswa, Bank Soal, cetak, dan ekspor Word; saat diedit dikembalikan ke baris baru (essayKeTeks). */
+    function essayKeHtml(v) { return String(v == null ? '' : v).replace(/\r?\n/g, '<br>'); }
+    function essayKeTeks(v) { return String(v == null ? '' : v).replace(/<br\s*\/?>/gi, '\n'); }
+    const FMT_RE_NOMOR = /^(\s*)(\d+)([.)])(?: (.*))?$/;
+    function _fmtNomor(host) {
+        let el = _fmtTargetEl(host); if (!el) return;
+        if (host._fmt && host._fmt.numRe && !host._fmt.numRe.test(el.id)) {   // soal pilgan: Numbering hanya untuk kolom Pertanyaan
+            showAlertModal("Numbering", "Numbering hanya untuk kolom Pertanyaan. Klik di dalam kolom Pertanyaan, lalu klik Numbering.");
+            return;
+        }
+        let v = el.value, p = _fmtPos(el), a = p[0], b = p[1];
+        let ls = v.lastIndexOf('\n', a - 1) + 1;
+        let bb = (b > a && v.charAt(b - 1) === '\n') ? b - 1 : b;
+        let le = v.indexOf('\n', bb); if (le < 0) le = v.length;
+        let baris = v.slice(ls, le).split('\n');
+        const reAwal = /^(\s*)\d+[.)](?: |$)/;
+        let terisi = baris.filter(function (l) { return l.trim() !== ''; });
+        let sudah = terisi.length > 0 && terisi.every(function (l) { return reAwal.test(l); });
+        let kosongSatu = baris.length === 1 && baris[0].trim() === '';
+        let hasil;
+        if (sudah) hasil = baris.map(function (l) { return l.replace(reAwal, '$1'); });          // klik lagi = lepas nomor
+        else if (kosongSatu) {                                                                    // baris kosong: lanjutkan dari baris di atasnya
+            let n = 1;
+            if (ls > 0) {
+                let atas = v.slice(v.lastIndexOf('\n', ls - 2) + 1, ls - 1);
+                let mm = FMT_RE_NOMOR.exec(atas);
+                if (mm) n = parseInt(mm[2], 10) + 1;
+            }
+            hasil = [baris[0] + n + '. '];
+        } else {
+            let n = 0;
+            hasil = baris.map(function (l) { if (l.trim() === '') return l; n++; return n + '. ' + l.replace(reAwal, '').replace(/^\s+/, ''); });
+        }
+        let teks = hasil.join('\n');
+        el.value = v.slice(0, ls) + teks + v.slice(le);
+        el.focus();
+        if (kosongSatu && !sudah) el.setSelectionRange(ls + teks.length, ls + teks.length);
+        else el.setSelectionRange(ls, ls + teks.length);   // blok tetap terpilih: klik lagi untuk melepas
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    /* Enter pada baris bernomor. true = sudah ditangani (Enter bawaan dibatalkan). */
+    function _fmtEnterNomor(el) {
+        let p = _fmtPos(el); if (p[0] !== p[1]) return false;
+        let v = el.value, a = p[0];
+        let ls = v.lastIndexOf('\n', a - 1) + 1;
+        let le = v.indexOf('\n', a); if (le < 0) le = v.length;
+        let baris = v.slice(ls, le);
+        let m = FMT_RE_NOMOR.exec(baris); if (!m) return false;
+        let awalan = (/^\s*\d+[.)] ?/.exec(baris) || [''])[0].length;
+        if (a - ls < awalan) return false;                                   // kursor di dalam nomor: Enter biasa
+        let n = parseInt(m[2], 10);
+        if ((m[4] || '').trim() === '') {                                    // nomor kosong + Enter = akhiri daftar (nomor dihapus)
+            el.value = v.slice(0, ls) + v.slice(ls + baris.length);
+            el.focus(); el.setSelectionRange(ls, ls);
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+            return true;
+        }
+        let sisip = '\n' + m[1] + (n + 1) + m[3] + ' ';
+        let sebelum = v.slice(0, a) + sisip, caret = sebelum.length;
+        let sisa = v.slice(a).split('\n'), nn = n + 1;
+        sisa[0] = sisa[0].replace(/^ +/, '');                                // spasi di awal sisa kalimat tidak dobel dengan nomor baru
+        for (let i = 1; i < sisa.length; i++) {                              // baris bernomor di bawahnya ikut dinomori ulang
+            let mm = /^(\s*)(\d+)([.)])( .*)?$/.exec(sisa[i]);
+            if (!mm) break;
+            nn++; sisa[i] = mm[1] + nn + mm[3] + (mm[4] || '');
+        }
+        el.value = sebelum + sisa.join('\n');
+        el.focus(); el.setSelectionRange(caret, caret);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        return true;
+    }
     function _fmtPratinjau(host) {
         let c = host._fmt; if (!c || !c.previewId) return;
         let el = document.getElementById(c.previewId), q = document.getElementById(c.defId);
@@ -13753,7 +13826,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pgTu
         let v = q.value.trim();
         if (v === c.previewLast) return;
         c.previewLast = v;
-        el.innerHTML = v ? '<div class="font-semibold">' + v + '</div>' : '<span class="text-slate-400">Pratinjau muncul saat Anda mengetik pertanyaan.</span>';
+        el.innerHTML = v ? '<div class="font-semibold">' + essayKeHtml(v) + '</div>' : '<span class="text-slate-400">Pratinjau muncul saat Anda mengetik pertanyaan.</span>';
     }
 
     /* cfg: host (pendengar), anchor (toolbar dipasang tepat di atas elemen ini), uid, re (id kolom yang dilayani), defId (kolom bawaan),
@@ -13772,6 +13845,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pgTu
             '<button ' + tb + ' data-fmt="b" title="Tebal (Ctrl+B)"><b>B</b></button>' +
             '<button ' + tb + ' data-fmt="i" title="Miring (Ctrl+I)"><i>I</i></button>' +
             '<button ' + tb + ' data-fmt="u" title="Garis bawah (Ctrl+U)"><u>U</u></button>' +
+            (cfg.numbering ? '<span class="w-px h-5 bg-slate-200 mx-1"></span><button ' + tb + ' data-fmt="num" title="Numbering: ubah baris terpilih (atau baris kursor) menjadi 1. 2. 3. Klik lagi = lepas nomor. Enter = nomor berikutnya; Enter pada nomor kosong = selesai."><i class="fa-solid fa-list-ol mr-1"></i>Numbering</button>' : '') +
             '<span class="w-px h-5 bg-slate-200 mx-1"></span>' +
             '<button ' + tb + ' data-fmt="arab" title="Teks Arab (kanan-ke-kiri, di dalam kalimat)">ع Arab</button>' +
             '<button ' + tb + ' data-fmt="arabblok" title="Satu baris Arab penuh, rata kanan">ع Baris Arab</button>' +
@@ -13821,9 +13895,22 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pgTu
                 let c = host._fmt; if (c && c.re.test(e.target.id)) _fmtPratinjau(host);
             });
             host.addEventListener('keydown', function (e) {
+                let c0 = host._fmt;
+                // REVISI 178: Enter pada baris bernomor = lanjut nomor berikutnya (Enter pada nomor kosong = akhiri daftar)
+                if (c0 && c0.numbering && c0.re.test(e.target.id) && (!c0.numRe || c0.numRe.test(e.target.id)) && e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !e.isComposing) {
+                    if (_fmtEnterNomor(e.target)) e.preventDefault();
+                    return;
+                }
                 let c = host._fmt; if (!c || !c.re.test(e.target.id) || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
                 let k = String(e.key || '').toLowerCase();
                 if (k === 'b' || k === 'i' || k === 'u') { e.preventDefault(); c.target = e.target; _fmtToggleTag(host, k); }
+            });
+            // keyboard HP sering tidak mengirim key 'Enter' pada keydown; beforeinput menangkap baris baru di sana
+            host.addEventListener('beforeinput', function (e) {
+                let c = host._fmt;
+                if (!c || !c.numbering || !c.re.test(e.target.id) || (c.numRe && !c.numRe.test(e.target.id))) return;
+                if (e.inputType !== 'insertLineBreak' && e.inputType !== 'insertParagraph') return;
+                if (_fmtEnterNomor(e.target)) e.preventDefault();
             });
             host.addEventListener('click', function (e) {
                 let b = e.target.closest ? e.target.closest('[data-fmt]') : null;
@@ -13832,6 +13919,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pgTu
                 if (!wadah || wadah.getAttribute('data-fmt-uid') !== c.uid) return;
                 let aksi = b.getAttribute('data-fmt');
                 if (aksi === 'b' || aksi === 'i' || aksi === 'u') _fmtToggleTag(host, aksi);
+                else if (aksi === 'num') _fmtNomor(host);
                 else if (aksi === 'arab') _fmtArab(host, false);
                 else if (aksi === 'arabblok') _fmtArab(host, true);
                 else if (aksi === 'papan') { let k = document.getElementById(c.uid + '-arab-box'); if (k) k.classList.toggle('hidden'); }
@@ -13862,13 +13950,13 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pgTu
     function _fmtPasangFormulirInput() {
         // Input Soal Pilihan Ganda: format teks (alat matematika sudah ada sejak Revisi 43)
         let formPg = document.getElementById('guru-tab-input'), wrapPg = document.getElementById('in-mtk-wrap');
-        if (formPg && wrapPg) _fmtPasang({ host: formPg, anchor: wrapPg, uid: 'fip', re: /^soal-(pertanyaan|[a-e])$/, defId: 'soal-pertanyaan', labelFn: _fmtJudulPilgan, math: false });
+        if (formPg && wrapPg) _fmtPasang({ host: formPg, anchor: wrapPg, uid: 'fip', re: /^soal-(pertanyaan|[a-e])$/, defId: 'soal-pertanyaan', labelFn: _fmtJudulPilgan, math: false, numbering: true, numRe: /^soal-pertanyaan$/ });
         // Input Soal Essay: format teks + alat matematika + pratinjau
         let q = document.getElementById('essay-pertanyaan');
         if (q) {
             let host = q.closest('.bg-white') || q.parentElement;
             _fmtPasang({ host: host, anchor: q, uid: 'fie', re: /^essay-pertanyaan$/, defId: 'essay-pertanyaan', labelFn: function () { return 'Pertanyaan Essay'; },
-                         math: true, mapelFn: function () { let s = document.getElementById('essay-mapel-select'); return s ? s.value : ''; }, previewAfter: q });
+                         numbering: true, math: true, mapelFn: function () { let s = document.getElementById('essay-mapel-select'); return s ? s.value : ''; }, previewAfter: q });
             let sel = document.getElementById('essay-mapel-select');
             if (sel) sel.addEventListener('change', function () { if (host._fmt) _fmtAturMapel(host); });
         }
@@ -14482,7 +14570,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pgTu
             mapel: rawMapel.trim(),
             guru: currentUser ? currentUser.nama : "",
             nomor: document.getElementById('essay-nomor').value,
-            pertanyaan: document.getElementById('essay-pertanyaan').value.trim(),
+            pertanyaan: essayKeHtml(document.getElementById('essay-pertanyaan').value.trim()),   // REVISI 178
             gambar: document.getElementById('essay-gambar-base64').value
         };
 
@@ -14523,14 +14611,14 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pgTu
             '<div class="font-bold text-amber-800"><i class="fa-solid fa-pen-to-square mr-1"></i> Edit Soal Essay (ID: ' + _escBank(s.id) + ')</div>' +
             '<div class="flex items-center gap-2"><span class="font-bold text-slate-600">Nomor:</span>' +
             '<input type="number" min="1" id="essay-ed-nomor" class="border border-slate-300 rounded-lg px-2 py-1 text-xs w-24" value="' + _escBank(s.nomor || '') + '" placeholder="Otomatis"></div>' +
-            '<textarea id="essay-ed-pertanyaan" rows="4" class="' + inp + '">' + _escBank(s.pertanyaan) + '</textarea>' + gbr +
+            '<textarea id="essay-ed-pertanyaan" rows="4" class="' + inp + '">' + _escBank(essayKeTeks(s.pertanyaan)) + '</textarea>' + gbr +
             '<div class="flex justify-end gap-2 pt-1">' +
             '<button type="button" onclick="batalEditEssayInline(\'' + String(s.id).replace(/'/g, '') + '\')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-1.5 rounded font-semibold text-[11px]">Batal</button>' +
             '<button type="button" id="essay-ed-simpan" class="bg-primary-600 hover:bg-primary-700 text-white px-3 py-1.5 rounded font-semibold text-[11px]">Simpan Perubahan</button></div>';
         document.getElementById('essay-ed-simpan').onclick = function () { simpanEditEssayInline(s); };
         // REVISI 178: format teks + alat matematika + pratinjau pada Edit Soal Essay
         _fmtPasang({ host: kartu, anchor: document.getElementById('essay-ed-pertanyaan'), uid: 'fee', re: /^essay-ed-pertanyaan$/, defId: 'essay-ed-pertanyaan',
-                     labelFn: function () { return 'Pertanyaan Essay'; }, math: true, mapelFn: function () { return s.mapel; }, previewAfter: document.getElementById('essay-ed-pertanyaan') });
+                     labelFn: function () { return 'Pertanyaan Essay'; }, numbering: true, math: true, mapelFn: function () { return s.mapel; }, previewAfter: document.getElementById('essay-ed-pertanyaan') });
         kartu.scrollIntoView({ behavior: 'smooth', block: 'center' });
         document.getElementById('essay-ed-pertanyaan').focus();
     }
@@ -14546,7 +14634,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pgTu
         let data = {
             id: s.id, mapel: s.mapel, guru: currentUser ? currentUser.nama : "",
             nomor: document.getElementById('essay-ed-nomor').value,
-            pertanyaan: document.getElementById('essay-ed-pertanyaan').value.trim(),
+            pertanyaan: essayKeHtml(document.getElementById('essay-ed-pertanyaan').value.trim()),   // REVISI 178
             gambar: (hapusGbr && hapusGbr.checked) ? "" : (s.gambar || "")
         };
         if (!data.pertanyaan) { showAlertModal("Peringatan", "Pertanyaan essay WAJIB diisi!"); return; }
@@ -14578,7 +14666,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pgTu
 
         document.getElementById('essay-id').value = s.id;
         document.getElementById('essay-nomor').value = s.nomor || "";
-        document.getElementById('essay-pertanyaan').value = s.pertanyaan || "";
+        document.getElementById('essay-pertanyaan').value = essayKeTeks(s.pertanyaan || "");
 
         if (s.gambar) {
             document.getElementById('essay-gambar-base64').value = s.gambar;
@@ -16241,20 +16329,35 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pgTu
             tbody.innerHTML = `<tr><td colspan="11" class="p-4 text-center text-slate-400 italic">Belum ada siswa yang diberi remedial. Buka sub tab <b>Utama</b> lalu klik tombol <b>Remedial</b> pada siswa yang perlu mengulang.</td></tr>`;
             return;
         }
+        // REVISI 178: remedial bisa diulang. Kelompok = siswa + mapel + periode; urutan baris = urutan dibuat (id berbentuk teks, bukan angka).
+        // Tombol Ulangi hanya pada baris TERBARU yang sudah dikerjakan.
+        let kunciKelompokRem = r => [String(r.username || '').trim().toLowerCase(), String(r.mapel || '').trim().toLowerCase(), String(r.periode || '').trim().toLowerCase()].join('||');
+        let idTerbaruRem = {}, jumlahRem = {}, urutRem = {};
+        globalRemedialData.forEach(r => {
+            let k = kunciKelompokRem(r);
+            jumlahRem[k] = (jumlahRem[k] || 0) + 1;
+            urutRem[r.id] = jumlahRem[k];
+            idTerbaruRem[k] = String(r.id);
+        });
         tbody.innerHTML = globalRemedialData.map((r, idx) => {
             let selesai = r.status === 'selesai';
+            let kRem = kunciKelompokRem(r);
+            let bisaUlang = selesai && idTerbaruRem[kRem] === String(r.id);
+            let labelKe = jumlahRem[kRem] > 1 ? `<span class="block text-[10px] font-normal text-slate-400">Remedial ke-${urutRem[r.id]}</span>` : '';
             let badge = selesai
                 ? '<span class="bg-emerald-50 text-emerald-700 px-2 py-1 rounded font-semibold text-[10px]">Sudah dikerjakan</span>'
                 : '<span class="bg-amber-50 text-amber-700 px-2 py-1 rounded font-semibold text-[10px]">Menunggu dikerjakan</span>';
             let aksi = selesai
-                ? '<span class="text-slate-300">-</span>'
+                ? (bisaUlang
+                    ? `<button onclick="konfirmasiUlangiRemedial('${escDkn(r.id)}')" title="Beri kesempatan remedial lagi (mis. siswa terhenti karena pelanggaran)" class="bg-blue-50 hover:bg-blue-100 text-blue-700 px-2 py-1 rounded font-semibold text-[10px]"><i class="fa-solid fa-rotate-right mr-1"></i>Ulangi</button>`
+                    : '<span class="text-slate-300">-</span>')
                 : `<button onclick="konfirmasiBatalRemedial('${escDkn(r.id)}')" class="bg-red-50 hover:bg-red-100 text-red-600 px-2 py-1 rounded font-semibold text-[10px]">Batalkan</button>`;
             return `
                 <tr class="hover:bg-slate-50 text-xs">
                     <td class="p-3 text-center font-bold">${idx + 1}</td>
                     <td class="p-3 text-slate-500">${escDkn(r.dibuat)}</td>
                     <td class="p-3 text-slate-600">${r.periode ? escDkn(r.periode) : '<span class="text-slate-300">-</span>'}</td>
-                    <td class="p-3 font-semibold">${escDkn(r.nama)}</td>
+                    <td class="p-3 font-semibold">${escDkn(r.nama)}${labelKe}</td>
                     <td class="p-3">${escDkn(r.kelas)} ${escDkn(r.jurusan)}</td>
                     <td class="p-3 font-medium text-primary-900">${escDkn(r.mapel)}</td>
                     <td class="p-3 text-center font-bold text-slate-600">${r.skorUtama === '' || r.skorUtama === null ? '-' : escDkn(r.skorUtama)}</td>
@@ -16282,6 +16385,25 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pgTu
                     hideLoading();
                     showAlertModal("Gagal", "Remedial gagal dibuka: " + (err && err.message ? err.message : err));
                 }).beriRemedial(Number(rowIndex));
+            });
+    }
+
+    function konfirmasiUlangiRemedial(id) {
+        let r = (globalRemedialData || []).find(x => String(x.id) === String(id));
+        showConfirmModal("Ulangi Remedial",
+            "Beri kesempatan remedial LAGI" + (r ? " untuk " + r.nama : "") + "?\n\n" +
+            "Siswa dapat mengerjakan remedial mapel ini sekali lagi dengan waktu 60 menit (soal diacak ulang, catatan pelanggaran direset). " +
+            "Hasil remedial sebelumnya tetap tersimpan sebagai riwayat dan nilai utama tidak berubah.",
+            function () {
+                showLoading("Mengulangi Remedial", "Membuka kesempatan remedial...");
+                srv.withSuccessHandler(res => {
+                    hideLoading();
+                    showAlertModal(res && res.status === 'success' ? "Berhasil" : "Peringatan", res && res.message ? res.message : "Tidak ada balasan dari server.");
+                    loadRekapRemedial();
+                }).withFailureHandler(err => {
+                    hideLoading();
+                    showAlertModal("Gagal", "Remedial gagal diulangi: " + (err && err.message ? err.message : err));
+                }).ulangiRemedial(String(id));
             });
     }
 
